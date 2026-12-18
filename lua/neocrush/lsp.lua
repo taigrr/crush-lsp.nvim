@@ -86,10 +86,10 @@ local function setup_cursor_sync(client, bufnr)
         cursor_timer:stop()
       end
 
+      -- Snapshot the event's window before debounce can outlive a buffer switch.
+      local pos = vim.api.nvim_win_get_cursor(0)
+      local uri = vim.uri_from_bufnr(bufnr)
       cursor_timer = vim.defer_fn(function()
-        local pos = vim.api.nvim_win_get_cursor(0)
-        local uri = vim.uri_from_bufnr(bufnr)
-
         if uri and uri ~= '' and uri ~= 'file://' then
           client:notify('crush/cursorMoved', {
             textDocument = { uri = uri },
